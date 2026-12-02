@@ -2,14 +2,23 @@
 
 Forked from [izexi/aoc-ts-template](https://github.com/izexi/aoc-ts-template). Needs Node 22.18 or newer, which runs TypeScript files directly, so there's no build step.
 
-## Getting started
+## Starting a new year
+
+Each year gets its own repo, created from this template:
 
 ```sh
+gh repo create aoc-ts-YYYY --template dallinja/aoc-ts-template --public --clone
+cd aoc-ts-YYYY
 npm install
 cp .env.example .env   # then fill in AOC_YEAR and AOC_SESSION
 ```
 
-`AOC_SESSION` is your adventofcode.com session cookie. Log in, open your browser's dev tools, and copy the `session` cookie for adventofcode.com.
+Or, on GitHub, use **Use this template → Create a new repository** on the template's page, then clone it.
+
+- `AOC_SESSION` is your adventofcode.com session cookie. Log in, open your browser's dev tools, and copy the `session` cookie for adventofcode.com.
+- Rename the project for the year: change `name` in `package.json` and the title at the top of this README.
+- The new repo starts with a single commit and isn't linked to the template, so later template changes don't reach it. Copy them over by hand if you want them.
+- Public is fine: inputs are gitignored (see below).
 
 ## Each day
 
