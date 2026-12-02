@@ -1,11 +1,18 @@
 ## Usage
 
 ```
-npm start --day=DAY --part=PART
+npm start -- --day=DAY --part=PART
 ```
-- Where `0<DAY<26` and `0<PART<3`
-- E.g: To run day 7, part 2 that would be `npm start --day=7 --part=2`
 
+- Where `0<DAY<26` and `0<PART<3`
+- E.g: To run day 7, part 2 that would be `npm start -- --day=7 --part=2`
+- `--day 7 --part 2` (with spaces) also works.
+- The older `npm start --day=7 --part=2` form (without the extra `--`) doesn't work on npm 11+, which treats those flags as npm config.
+
+Other scripts:
+
+- `npm run lint`: ESLint (flat config in `eslint.config.mts`)
+- `npm run format`: Prettier
 
 ## Util
 
@@ -13,17 +20,31 @@ npm start --day=DAY --part=PART
 
 By default, the function will return the `input.txt` (for the according day which is determined by the flag mentioned above) splitted by `'\n'` as the delimiter and it will also be mapped into numbers by default.
 
-This behaviour can be modified by overriding these options via the [`SplitOptions`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts#L3-L11) param, here are some examples to illustrate that:
+This behaviour can be modified by overriding these options via the [`SplitOptions`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts) param, here are some examples to illustrate that:
+
+### Sample input
+
+Each day folder also has an `inputSample.txt`. Paste the puzzle's example input there and pass `sample: true` to read it instead of `input.txt`. It works with every other option:
+
+```ts
+const input = parseInput({ sample: true });
+const lines = parseInput({ sample: true, split: { mapper: false } });
+```
+
+### Split options
 
 Let's say the `input.txt` looks like
+
 ```
 1
 2
 3
 ```
+
 In most cases, `[1, 2, 3]` is what we want, which is exactly what `parseInput()` would do (`parseInput({ split: { delim: '\n', mapper: (e) => Number(e) } }))` would also do the exact same).
 
 ---
+
 Now, let's say the input looked like
 
 ```
@@ -51,6 +72,7 @@ Lastly, there may be an input that we don't want to modify at all and just handl
 ```
 ABC
 ```
+
 We can get that by doing: `parseInput({ split: false })`
 
 ---
@@ -62,8 +84,9 @@ There may a scenrio where we need to map each item in the input, for example let
 2
 3
 ```
+
 We can do that like so: `parseInput({ split: { mapper: (n) => Number(n) * 2 } })`, the parameters of the function is identical to how it would be with [`Array#map()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map#Syntax) (and it will be passed into map in the same way) which is `(e: string, i: number, a: string[])`.
 
 ---
 
-The [`setupDay`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts#L51-L57) function was used to generate boilerplates for all the days, if you don't wish to have directories pre-setup for future days you can simply delete them and make use of this function when you want to setup a specific day.
+The [`setupDay`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts) function was used to generate boilerplates for all the days (`input.txt`, `inputSample.txt`, `part1.ts`, `part2.ts`), if you don't wish to have directories pre-setup for future days you can simply delete them and make use of this function when you want to setup a specific day.

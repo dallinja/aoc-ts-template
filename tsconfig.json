@@ -1,17 +1,28 @@
 {
-	"compilerOptions": {
-		"strict": true,
+  "compilerOptions": {
+    /* Base options */
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "target": "es2020",
+    "allowJs": false,
+    "resolveJsonModule": true,
+
+    /* Strictness */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+
+    /* Output */
     "module": "commonjs",
     "moduleResolution": "node",
-		"target": "es2019",
-    "sourceMap": false,
-    "inlineSourceMap": true,
-    "sourceRoot": "src",
-		"outDir": "./dist",
-		"declaration": false,
-		"removeComments": false,
-		"alwaysStrict": true,
-		"allowSyntheticDefaultImports": true,
-		"pretty": true
-	}
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    "declaration": false,
+
+    /* Node, no DOM */
+    "lib": ["es2020"],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
 }
