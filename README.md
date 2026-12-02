@@ -1,92 +1,90 @@
-## Usage
+# Advent of Code TypeScript template
+
+Forked from [izexi/aoc-ts-template](https://github.com/izexi/aoc-ts-template). Needs Node 22.18 or newer, which runs TypeScript files directly, so there's no build step.
+
+## Getting started
+
+```sh
+npm install
+cp .env.example .env   # then fill in AOC_YEAR and AOC_SESSION
+```
+
+`AOC_SESSION` is your adventofcode.com session cookie. Log in, open your browser's dev tools, and copy the `session` cookie for adventofcode.com.
+
+## Each day
+
+```sh
+npm run fetch -- --day=7               # creates src/day07/ and downloads your input
+# paste the example from the puzzle into src/day07/inputSample.txt
+npm start -- --day=7 --part=1 --sample # run against the example
+npm start -- --day=7 --part=1          # run against your input
+npm start -- --day=7                   # run both parts
+```
+
+- `npm run setup -- --day=7` creates the day folder without downloading anything. Neither `setup` nor `fetch` overwrites files that already exist.
+- `npm run fetch` won't download an input you already have. Pass `--force` to download it again, or `--year=2024` to use a different year from `.env`.
+- `--day 7` (with a space) works as well as `--day=7`. The `--` after `npm start` is required: without it npm 11+ treats the flags as npm settings.
+
+Each run prints the answer and how long it took:
 
 ```
-npm start -- --day=DAY --part=PART
+Day 7 | Part 1 (sample): 3749  [0.4 ms]  ✓ matches sample
 ```
 
-- Where `0<DAY<26` and `0<PART<3`
-- E.g: To run day 7, part 2 that would be `npm start -- --day=7 --part=2`
-- `--day 7 --part 2` (with spaces) also works.
-- The older `npm start --day=7 --part=2` form (without the extra `--`) doesn't work on npm 11+, which treats those flags as npm config.
+### Part files
 
-Other scripts:
-
-- `npm run lint`: ESLint (flat config in `eslint.config.mts`)
-- `npm run format`: Prettier
-
-## Util
-
-> The `parseInput` function is already imported and called at the top of each file.
-
-By default, the function will return the `input.txt` (for the according day which is determined by the flag mentioned above) splitted by `'\n'` as the delimiter and it will also be mapped into numbers by default.
-
-This behaviour can be modified by overriding these options via the [`SplitOptions`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts) param, here are some examples to illustrate that:
-
-### Sample input
-
-Each day folder also has an `inputSample.txt`. Paste the puzzle's example input there and pass `sample: true` to read it instead of `input.txt`. It works with every other option:
+`npm run setup` (and `fetch`) creates `part1.ts` and `part2.ts` like this:
 
 ```ts
-const input = parseInput({ sample: true });
-const lines = parseInput({ sample: true, split: { mapper: false } });
+import { parseInput } from "../util/index.ts";
+
+/** The example's answer. When set, `--sample` runs check against it. */
+export const sampleAnswer = undefined;
+
+export default function run() {
+  const input = parseInput();
+
+  // TODO: Complete Part 1
+  return input.length;
+}
 ```
 
-### Split options
+Return your answer from `run()`. Set `sampleAnswer` to the example's answer from the puzzle text, and `--sample` runs will show ✓ or ✗ (and exit with an error on a mismatch).
 
-Let's say the `input.txt` looks like
+### Inputs aren't committed
 
-```
-1
-2
-3
-```
+`input.txt` and `inputSample.txt` are gitignored, because Advent of Code asks people not to share their inputs or puzzle text publicly. Run `npm run fetch` again on a new machine to get them back.
 
-In most cases, `[1, 2, 3]` is what we want, which is exactly what `parseInput()` would do (`parseInput({ split: { delim: '\n', mapper: (e) => Number(e) } }))` would also do the exact same).
+## `parseInput`
 
----
+Reads the current day's input with trailing newlines removed. On `--sample` runs it reads `inputSample.txt` instead; to force that in code, pass `sample: true`.
 
-Now, let's say the input looked like
+| Call                                                      | Input                       | Result                        |
+| --------------------------------------------------------- | --------------------------- | ----------------------------- |
+| `parseInput()`                                            | `A`⏎`B`⏎`C`                 | `["A", "B", "C"]`             |
+| `parseInput({ split: { mapper: Number } })`               | `1`⏎`2`⏎`3`                 | `[1, 2, 3]`                   |
+| `parseInput({ split: { delimiter: "," } })`               | `a,b,c`                     | `["a", "b", "c"]`             |
+| `parseInput({ split: { delimiter: "\n\n" } })`            | blank-line-separated groups | one string per group          |
+| `parseInput({ split: false })`                            | anything                    | the whole input as one string |
+| `parseInput({ split: { mapper: (n) => Number(n) * 2 } })` | `1`⏎`2`                     | `[2, 4]`                      |
 
-```
-A
-B
-C
-```
+`mapper` is called like an `Array#map` callback: `(line, index, allLines)`.
 
-Obviously, we don't want the `SplitOptions.mapper` to be `Number` (which is the default), so we can override this like so: `parseInput({ split: { mapper: false } })`. This would split the input by the default `'\n'` and since we passed `false` it would not map the splitted string.
+## Other helpers
 
----
+Import from `../util/index.ts`:
 
-There may also be inputs where the delimiter new lines like so
+- `ints("x=3, y=-4")` → `[3, -4]`: every integer in a string
+- `sum([1, 2, 3])` → `6`
+- Grids: `toGrid(lines)` makes a `string[][]`. `neighbors(grid, [r, c], diagonals?)` gives the in-bounds neighbors of a cell, `inBounds(grid, [r, c])` checks a point, `findAll(grid, "S")` finds every matching cell, `key([r, c])` gives `"r,c"` for Sets and Maps, and `DIRS4` / `DIRS8` hold the direction offsets.
 
-```
-1 2 3
-```
+## Scripts
 
-As shown above the delimiter here is infact `' '` which we can pass as the `SplitOptions.delimiter` and since we probably want to map that into numbers we don't need to worry about setting the `mapper` property since that is what it does by default: `parseInput({ split: { delimiter: ' ' } })`
-
----
-
-Lastly, there may be an input that we don't want to modify at all and just handle the raw input such as
-
-```
-ABC
-```
-
-We can get that by doing: `parseInput({ split: false })`
-
----
-
-There may a scenrio where we need to map each item in the input, for example let's say that we wanted to double each number:
-
-```
-1
-2
-3
-```
-
-We can do that like so: `parseInput({ split: { mapper: (n) => Number(n) * 2 } })`, the parameters of the function is identical to how it would be with [`Array#map()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map#Syntax) (and it will be passed into map in the same way) which is `(e: string, i: number, a: string[])`.
-
----
-
-The [`setupDay`](https://github.com/izexi/aoc-ts-template/blob/master/src/util/index.ts) function was used to generate boilerplates for all the days (`input.txt`, `inputSample.txt`, `part1.ts`, `part2.ts`), if you don't wish to have directories pre-setup for future days you can simply delete them and make use of this function when you want to setup a specific day.
+| Script                                       | What it does                                                  |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| `npm start -- --day=N [--part=N] [--sample]` | Run a day                                                     |
+| `npm run setup -- --day=N`                   | Create `src/dayNN/`                                           |
+| `npm run fetch -- --day=N`                   | Create `src/dayNN/` and download the input                    |
+| `npm run typecheck`                          | Type-check everything (Node doesn't check types when running) |
+| `npm run lint`                               | ESLint                                                        |
+| `npm run format`                             | Prettier                                                      |

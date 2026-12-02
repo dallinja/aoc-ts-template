@@ -1,2 +1,7 @@
 node_modules/
 dist/
+.env
+
+# Advent of Code asks that inputs and puzzle text not be shared publicly
+src/day*/input.txt
+src/day*/inputSample.txt
